@@ -17,11 +17,7 @@ from src.services.messaging.messenger_message import MessengerMessage
 class MessengerAdapter(BaseAdapter):
     """Handles Messenger-specific operations through Meta API."""
 
-    def normalize_incoming_message(
-        self,
-        payload,
-        **context,
-    ) -> BaseMessage:
+    def normalize_incoming_message(self, payload, **context,) -> BaseMessage:
 
         sender = payload.get("sender") or {}
         psid = sender.get("id")
@@ -90,12 +86,7 @@ class MessengerAdapter(BaseAdapter):
             caption=caption,
         )
 
-    def send_file(
-        self,
-        chat_id: str,
-        file_path: str,
-        caption: str | None = None,
-    ) -> dict:
+    def send_file(self, chat_id: str, file_path: str, caption: str | None = None,) -> dict:
         return send_attachment(
             psid=chat_id,
             file_path=file_path,

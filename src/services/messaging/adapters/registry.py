@@ -2,7 +2,6 @@
 from src.services.messaging.adapters.whatsapp_adapter import WhatsAppAdapter
 from src.services.messaging.adapters.messenger_adapter import MessengerAdapter
 
-
 class AdapterRegistry:
     """Provides the adapter associated with a messaging channel."""
 
