@@ -3,9 +3,7 @@ import mimetypes
 
 from pathlib import Path
 from urllib.parse import unquote, urlparse
-
 from flask import current_app
-
 from src.services.waha_service import (
     send_text as waha_send_text,
     send_file as waha_send_file,
@@ -15,7 +13,6 @@ from src.services.waha_service import (
     get_contact_name,
     get_phone_by_lid,
 )
-
 from src.services.messaging.adapters.base_adapter import BaseAdapter
 from src.services.messaging.base_message import BaseMessage
 from src.services.messaging.media_service import MediaAttachment
@@ -65,11 +62,7 @@ class WhatsAppAdapter(BaseAdapter):
 
         return None
 
-    def normalize_incoming_message(
-        self,
-        payload,
-        **context,
-    ) -> BaseMessage:
+    def normalize_incoming_message(self, payload, **context,) -> BaseMessage:
 
         message = WhatsAppMessage.from_payload(
             payload=payload,
