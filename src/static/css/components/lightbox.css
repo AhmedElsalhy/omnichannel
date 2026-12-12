@@ -1,0 +1,35 @@
+.image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: rgba(11, 20, 26, 0.92);
+}
+
+.image-lightbox.active {
+    display: flex;
+}
+
+.image-lightbox img {
+    max-width: 90vw;
+    max-height: 88vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.image-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 25px;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 36px;
+    cursor: pointer;
+    line-height: 1;
+}

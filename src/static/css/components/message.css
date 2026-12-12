@@ -1,0 +1,396 @@
+/**
+ * WhatsApp-style messages.
+ * Supports incoming and outgoing messages, media and timestamps.
+ */
+
+/* Messages conversation area */
+#messagesBox {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 4px;
+
+    padding: 20px 7%;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background-color: #efeae2;
+
+    background-image:
+        radial-gradient(circle at 20% 20%,
+            rgba(255, 255, 255, 0.18) 1px,
+            transparent 1px);
+
+    background-size: 22px 22px;
+
+    scroll-behavior: smooth;
+}
+
+/* Scrollbar */
+#messagesBox::-webkit-scrollbar {
+    width: 6px;
+}
+
+#messagesBox::-webkit-scrollbar-thumb {
+    background-color: rgba(11, 20, 26, 0.18);
+    border-radius: 10px;
+}
+
+/* Common message bubble */
+.message {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    width: fit-content;
+    max-width: min(75%, 680px);
+    min-width: 100px;
+
+    padding: 7px 9px 5px;
+
+    border-radius: 8px;
+
+    overflow-wrap: anywhere;
+
+    box-shadow: 0 1px 1px rgba(11, 20, 26, 0.13);
+
+    color: #111b21;
+
+    margin: 2px 0;
+}
+
+/* Incoming message */
+.message.incoming {
+    align-self: flex-start;
+
+    background-color: #ffffff;
+
+    border-top-left-radius: 0;
+}
+
+/* Outgoing message */
+.message.outgoing {
+    align-self: flex-end;
+
+    background-color: #d9fdd3;
+
+    border-top-right-radius: 0;
+}
+
+/* Message content */
+.message-content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 5px;
+}
+
+/* Text inside messages */
+.message-text {
+    font-size: 14px;
+    line-height: 1.45;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    color: #111b21;
+}
+
+/* Message footer */
+.message-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    margin-top: 2px;
+
+    min-height: 12px;
+}
+
+/* Message timestamp */
+.message .time {
+    display: block;
+
+    font-size: 11px;
+    line-height: 1;
+
+    color: #667781;
+
+    white-space: nowrap;
+}
+
+/* Images */
+.message-image {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: min(280px, 100%);
+    max-height: 320px;
+
+    object-fit: contain;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    transition: opacity 0.15s ease;
+}
+
+.message-image:hover {
+    opacity: 0.9;
+}
+
+/* Video */
+.message-video {
+    display: block;
+
+    width: 100%;
+    max-width: 320px;
+    max-height: 320px;
+
+    border-radius: 6px;
+}
+
+/* WhatsApp-style audio player */
+.message-audio-player {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 290px;
+    max-width: 100%;
+
+    min-height: 54px;
+
+    padding: 5px 3px;
+
+    color: #54656f;
+}
+
+/* Hide the native audio element.
+   Playback is controlled through the custom interface. */
+.message-audio {
+    display: none;
+}
+
+/* Play / pause button */
+.audio-play-button {
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #00a884;
+    color: #ffffff;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.audio-play-button:hover {
+    background-color: #008f72;
+}
+
+.audio-play-button:active {
+    transform: scale(0.94);
+}
+
+.audio-play-button:disabled {
+    background-color: #aebac1;
+    cursor: not-allowed;
+}
+
+/* Waveform area */
+.audio-waveform-container {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 5px;
+}
+
+/* Decorative waveform */
+.audio-waveform {
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 2px;
+
+    overflow: hidden;
+}
+
+.audio-waveform-bar {
+    flex: 1;
+
+    min-width: 2px;
+    max-width: 4px;
+
+    border-radius: 4px;
+
+    background-color: #aebac1;
+
+    transition: background-color 0.12s ease;
+}
+
+.audio-waveform-bar.played {
+    background-color: #00a884;
+}
+
+/* Audio progress slider */
+.audio-progress {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    height: 3px;
+
+    margin: 0;
+
+    border: none;
+    border-radius: 5px;
+
+    background: #d7dfe3;
+
+    cursor: pointer;
+}
+
+.audio-progress::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 9px;
+    height: 9px;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #00a884;
+}
+
+.audio-progress::-moz-range-thumb {
+    width: 9px;
+    height: 9px;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #00a884;
+}
+
+/* Audio duration */
+.audio-information {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 11px;
+    line-height: 1;
+
+    color: #667781;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.audio-error .audio-waveform-bar {
+    background-color: #d7dfe3;
+}
+
+/* Stickers */
+.message.sticker-message {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+
+    padding: 0;
+
+    min-width: 0;
+    max-width: 200px;
+
+    border-radius: 0;
+}
+
+.message.sticker-message .message-content {
+    background: transparent;
+}
+
+.message.sticker-message .message-image {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: 180px;
+    max-height: 180px;
+
+    object-fit: contain;
+
+    margin: 0;
+
+    border-radius: 0;
+}
+
+.message.sticker-message .message-footer {
+    margin-top: 3px;
+    padding: 0 3px;
+}
+
+/* Empty conversation state */
+.empty-state {
+    margin: auto;
+
+    padding: 20px;
+
+    color: #667781;
+
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+    #messagesBox {
+        padding: 15px 12px;
+    }
+
+    .message {
+        max-width: 85%;
+    }
+
+    .message-image {
+        max-width: 220px;
+        max-height: 280px;
+    }
+
+    .message-audio-player {
+        width: 260px;
+    }
+}

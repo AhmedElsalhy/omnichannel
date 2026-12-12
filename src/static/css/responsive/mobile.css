@@ -1,0 +1,424 @@
+/* Back button is hidden on desktop by default */
+
+.chat-header-back {
+    display: none;
+}
+
+/* Desktop composer only */
+
+@media (min-width: 769px) {
+    .chat-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-form input[type="text"] {
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+
+    .chat-form button {
+        flex-shrink: 0;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        overflow: hidden;
+    }
+
+    body {
+        height: 100dvh;
+    }
+
+    .app {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        min-height: 0;
+        max-width: none;
+        margin: 0;
+        box-shadow: none;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* On phones, show one primary panel at a time */
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        border-right: 0;
+    }
+
+    .chat {
+        display: none;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+    }
+
+    .app:not(.mobile-list-view) .sidebar {
+        display: none;
+    }
+
+    .app:not(.mobile-list-view) .chat {
+        display: flex;
+    }
+
+    .sidebar-header {
+        padding: 16px;
+    }
+
+    .sidebar-header h2 {
+        font-size: 19px;
+    }
+
+    .sidebar-header p {
+        font-size: 12px;
+    }
+
+    .conversation {
+        padding: 14px 16px;
+    }
+
+    .conversation-name-row {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .conversation-name {
+        min-width: 0;
+        font-size: 14px;
+    }
+
+    .conversation-channel {
+        flex-shrink: 0;
+        font-size: 10px;
+    }
+
+    .conversation-phone {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .conversation-last {
+        font-size: 12px;
+    }
+
+    /* Chat header */
+
+    .chat-header {
+        padding: 10px 12px;
+    }
+
+    .chat-header-info {
+        flex-wrap: nowrap;
+        gap: 9px;
+    }
+
+    .chat-header-back {
+        display: inline-flex;
+        flex: 0 0 36px;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #075e54;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .chat-header-name {
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-header-channel {
+        flex-shrink: 0;
+    }
+
+    .chat-header-info .messenger-inbox-link {
+        max-width: 88px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Messages */
+
+    #messagesBox {
+        min-width: 0;
+        padding: 10px 8px;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+
+    .message {
+        max-width: min(88%, 420px);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Normal images */
+
+    #messagesBox .message:has(.message-image:not(.sticker-image)) {
+        width: fit-content;
+        max-width: min(88%, 420px);
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    #messagesBox .message:has(.message-image:not(.sticker-image)) .message-content {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #messagesBox .message-image:not(.sticker-image) {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        max-height: min(380px, 50dvh);
+        object-fit: contain;
+    }
+
+    /* Videos */
+
+    .message-video {
+        width: 100%;
+        max-width: min(320px, 100%);
+        max-height: 300px;
+    }
+
+    /* Stickers */
+
+    .message.sticker-message {
+        width: fit-content;
+        max-width: min(180px, 48vw);
+    }
+
+    .message.sticker-message .message-image {
+        width: auto;
+        max-width: 160px;
+        max-height: 160px;
+    }
+
+    /* Mobile composer */
+
+    .chat-form {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        gap: 5px;
+
+        padding:
+            8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    }
+
+    /* The input takes all remaining space */
+
+    .chat-form input[type="text"] {
+        order: 4;
+
+        flex: 1 1 0%;
+        width: 0;
+        min-width: 0;
+        max-width: none;
+        box-sizing: border-box;
+
+        height: 42px;
+        padding: 0 12px;
+        font-size: 16px;
+    }
+
+    .chat-form button {
+        flex-shrink: 0;
+        height: 42px;
+        min-width: 40px;
+        padding: 0 10px;
+    }
+
+    /* Fixed-size composer icons */
+
+    .chat-form .emoji-button,
+    #attachButton,
+    #voiceButton,
+    #stopRecordingButton {
+        flex-shrink: 0;
+        width: 40px;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+    }
+
+    /* Don't reserve space when no file is selected */
+
+    #selectedFileName:empty {
+        display: none !important;
+    }
+
+    #selectedFileName {
+        flex: 0 1 70px;
+        min-width: 0;
+        max-width: 70px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 11px;
+    }
+
+    #clearFileButton {
+        flex-shrink: 0;
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        padding: 0;
+    }
+
+    #sendButton {
+        flex-shrink: 0;
+        min-width: 52px;
+        padding: 0 12px;
+    }
+
+    /* Emoji picker */
+
+    emoji-picker {
+        width: min(320px, calc(100vw - 16px));
+        height: min(350px, 55dvh);
+    }
+
+    /* Voice recording and preview */
+
+    .voice-preview {
+        flex: 1 1 100%;
+        min-width: 0;
+        order: 10;
+    }
+
+    .voice-preview audio {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    #recordingIndicator {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+    }
+
+    #sendVoiceButton {
+        min-width: 52px;
+        padding: 0 9px;
+    }
+
+    #cancelVoiceButton {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+    }
+
+    /* Generic file attachments */
+
+    .file-attachment {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        gap: 9px;
+        padding: 10px;
+    }
+
+    .file-information {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .file-name,
+    .file-metadata {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* PDF attachments */
+
+    .pdf-attachment {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: min(320px, 100%);
+        overflow: hidden;
+    }
+
+    .pdf-preview {
+        height: 180px;
+        max-height: 180px;
+    }
+
+    .pdf-preview-image {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 180px;
+        object-fit: contain;
+    }
+
+    .empty-state {
+        max-width: 90%;
+        text-align: center;
+    }
+}
+
+/* Very small screens */
+
+@media (max-width: 360px) {
+
+    .chat-form {
+        gap: 3px;
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .chat-form .emoji-button,
+    #attachButton,
+    #voiceButton,
+    #stopRecordingButton {
+        width: 36px;
+        min-width: 36px;
+    }
+
+    #sendButton {
+        min-width: 46px;
+        padding: 0 8px;
+    }
+
+    #selectedFileName:not(:empty) {
+        flex-basis: 48px;
+        max-width: 48px;
+    }
+}

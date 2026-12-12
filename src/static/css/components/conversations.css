@@ -1,0 +1,93 @@
+.conversation {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.conversation:hover {
+    background: #f5f6f6;
+}
+
+.conversation.active {
+    background: #e9edef;
+}
+
+.conversation-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.conversation-name {
+    font-weight: bold;
+    font-size: 15px;
+    color: #222;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.conversation-channel {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 4px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.whatsapp-channel {
+    color: #128c4a;
+    background: #dcf8e8;
+}
+
+.messenger-channel {
+    color: #0866ff;
+    background: #e5efff;
+}
+
+.conversation-inbox-link {
+    width: 100%;
+    text-align: right;
+    margin-top: -4px;
+}
+
+.messenger-inbox-link {
+    display: inline-block;
+    color: #0866ff;
+    font-size: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    background: transparent;
+    padding: 0;
+}
+
+.messenger-inbox-link:hover {
+    text-decoration: underline;
+}
+
+.conversation-phone {
+    font-size: 12px;
+    color: #777;
+    margin-top: 4px;
+    direction: ltr;
+    text-align: left;
+}
+
+.conversation-last {
+    font-size: 13px;
+    color: #777;
+    margin-top: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.no-conversations {
+    padding: 25px 15px;
+    color: #888;
+    text-align: center;
+    font-size: 14px;
+}
