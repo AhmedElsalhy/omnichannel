@@ -1,0 +1,13 @@
+﻿# Secrets: real env files are never committed (the *.example files are)
+docker/env/.env.*
+!docker/env/.env.*.example
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Customer data
+src/logs/
+src/static/uploads/

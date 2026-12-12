@@ -1,0 +1,43 @@
+name: omniChannel
+services:
+  waha:
+    image: devlikeapro/waha
+    container_name: waha
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - waha_sessions:/app/.sessions   # keeps the WhatsApp login
+      - waha_media:/app/.media         # keeps downloaded media
+    env_file:
+      - ./env/.env.waha
+    networks:
+      - backend
+    restart: always
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres
+    restart: unless-stopped
+    env_file:
+      - ./env/.env.postgres
+    ports:
+      - "127.0.0.1:5433:5432"          # 5433 so it does not clash with port 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  waha_sessions:
+  waha_media:
+  postgres_data:

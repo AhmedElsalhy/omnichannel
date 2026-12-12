@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Conversations{% endblock %}
+{% block content %}
+    <div class="app mobile-list-view">
+        <!-- Conversations sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>CRM Chats</h2>
+                <p>Conversations</p>
+            </div>
+            <div class="conversation-list" id="conversationList">
+                <div class="no-conversations">Loading conversations...</div>
+            </div>
+        </aside>
+        <!-- Main chat area -->
+        <main class="chat">
+            <!-- Chat header is created dynamically by JavaScript -->
+            <!-- Messages container -->
+            <div id="messagesBox">
+                <div class="empty-state">Select a conversation to view messages</div>
+            </div>
+            <!-- Message composer -->
+            <form class="chat-form" id="form">
+                <!-- Emoji picker -->
+                <div class="emoji-picker-container">
+                    <button type="button"
+                            id="emojiButton"
+                            class="emoji-button"
+                            title="Choose emoji"
+                            aria-label="Choose emoji"
+                            aria-expanded="false"
+                            disabled>😊</button>
+                    <emoji-picker id="emojiPicker" hidden></emoji-picker>
+                </div>
+                <!-- Attach file button -->
+                <button type="button"
+                        id="attachButton"
+                        disabled
+                        title="Attach file"
+                        aria-label="Attach file">📎</button>
+                <!-- File input -->
+                <input type="file" id="fileInput" hidden disabled>
+                <!-- Selected file name -->
+                <span id="selectedFileName"></span>
+                <!-- Message input -->
+                <input id="input"
+                       type="text"
+                       placeholder="Select a conversation first..."
+                       autocomplete="off"
+                       disabled>
+                <!-- Send button -->
+                <button id="sendButton" type="submit" disabled>Send</button>
+            </form>
+        </main>
+    </div>
+{% endblock %}

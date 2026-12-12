@@ -1,0 +1,18 @@
+/*
+ * Main stylesheet.
+ * Imports all application stylesheets.
+ */
+
+@import url("./base/reset.css");
+
+@import url("./layout/app.css");
+@import url("./layout/sidebar.css");
+@import url("./layout/chat.css");
+
+@import url("./components/conversations.css");
+@import url("./components/message.css");
+@import url("./components/chat-form.css");
+@import url("./components/attachments.css");
+@import url("./components/lightbox.css");
+
+@import url("./responsive/mobile.css");

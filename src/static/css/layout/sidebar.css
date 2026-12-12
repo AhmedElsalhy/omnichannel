@@ -1,0 +1,33 @@
+.sidebar {
+    width: 340px;
+    min-width: 280px;
+    min-height: 0;
+    background: white;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    flex-shrink: 0;
+    background: #075e54;
+    color: white;
+    padding: 20px;
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.sidebar-header p {
+    margin: 7px 0 0;
+    font-size: 12px;
+    color: #c9f7df;
+}
+
+.conversation-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}

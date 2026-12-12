@@ -1,0 +1,78 @@
+.chat {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #efeae2;
+}
+
+/* Chat header */
+.chat-header {
+    flex-shrink: 0;
+
+    background: #f0f2f5;
+    border-bottom: 1px solid #ddd;
+
+    padding: 12px 20px;
+}
+
+/* Header content */
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+    width: 100%;
+    min-width: 0;
+}
+
+/* Contact name */
+.chat-header-name {
+    font-size: 15px;
+    font-weight: bold;
+    color: #222;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Channel badge */
+.chat-header-channel {
+    flex-shrink: 0;
+
+    font-size: 10px;
+    font-weight: bold;
+
+    padding: 4px 7px;
+    border-radius: 10px;
+
+    white-space: nowrap;
+}
+
+/* Messenger inbox link */
+.chat-header-info .messenger-inbox-link {
+    margin-left: auto;
+
+    font-size: 10px;
+    flex-shrink: 0;
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+    .chat-header {
+        padding: 10px 12px;
+    }
+
+    .chat-header-info {
+        gap: 8px;
+    }
+
+    .chat-header-name {
+        font-size: 14px;
+    }
+}
