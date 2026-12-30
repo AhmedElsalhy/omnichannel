@@ -58,7 +58,7 @@ function getExtension(filename = "") {
 // Converts a stored media path into a URL.
 //
 // Example:
-// "uploads/image.jpg" -> "/static/uploads/image.jpg"
+// "uploads/image.jpg" -> "/media/image.jpg" (login required)
 export function getMediaUrl(path) {
 
     if (!path) {
@@ -75,6 +75,10 @@ export function getMediaUrl(path) {
         .split("/")
         .map((segment) => encodeURIComponent(segment))
         .join("/");
+
+    if (normalizedPath.startsWith("uploads/")) {
+        return `/media/${encodedPath.slice("uploads/".length)}`;
+    }
 
     return `/static/${encodedPath}`;
 }

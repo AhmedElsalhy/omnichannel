@@ -3,6 +3,7 @@ import hmac
 from flask import Blueprint, request, Response, jsonify, current_app
 
 from src.helpers.config import get_settings
+from src.helpers.webhook_security import verify_meta_signature
 from src.webhooks.messenger_webhook import process_messenger_message
 
 messenger_chat_bp = Blueprint(
@@ -34,6 +35,19 @@ def verify_webhook():
 
 @messenger_chat_bp.route("/webhook", methods=["POST"])
 def receive_webhook():
+    app_secret = get_settings().META_APP_SECRET
+    if app_secret:
+        if not verify_meta_signature(
+            request.get_data(cache=True),
+            request.headers.get("X-Hub-Signature-256"),
+            app_secret,
+        ):
+            return jsonify({"received": False, "error": "Invalid signature"}), 403
+    else:
+        current_app.logger.warning(
+            "META_APP_SECRET is not set; Messenger webhook signatures are not verified"
+        )
+
     data = request.get_json(silent=True)
 
     if not data:

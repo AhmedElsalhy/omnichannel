@@ -14,6 +14,10 @@ class Settings(BaseSettings):
 
     # Application
     SECRET_KEY: str = Field(min_length=1)
+    APP_HOST: str = "127.0.0.1"
+    APP_PORT: int = 5000
+    FLASK_DEBUG: bool = False
+    SESSION_COOKIE_SECURE: bool = False
 
     # Database
     DATABASE_URL: str = Field(min_length=1)
@@ -22,22 +26,24 @@ class Settings(BaseSettings):
     META_PAGE_ACCESS_TOKEN: str | None = None
     META_PAGE_ID: str | None = None
     META_VERIFY_TOKEN: str | None = None
+    META_APP_SECRET: str | None = None
 
     # WAHA
     WAHA_API_KEY: str | None = None
     WAHA_BASE_URL: str = "http://localhost:3000"
     WAHA_SESSION: str = "default"
     WAHA_NAMESPACE: str = "all"
+    WAHA_WEBHOOK_SECRET: str | None = None
 
     # WAHA Dashboard
     WAHA_DASHBOARD_USERNAME: str = "admin"
     WAHA_DASHBOARD_PASSWORD: str | None = None
-    WAHA_DASHBOARD_ENABLED: bool = True
+    WAHA_DASHBOARD_ENABLED: bool = False
 
     # WhatsApp Swagger
     WHATSAPP_SWAGGER_USERNAME: str = "admin"
     WHATSAPP_SWAGGER_PASSWORD: str | None = None
-    WHATSAPP_SWAGGER_ENABLED: bool = True
+    WHATSAPP_SWAGGER_ENABLED: bool = False
 
     # WhatsApp configuration
     WHATSAPP_DEFAULT_ENGINE: str = "WEBJS"

@@ -1,5 +1,6 @@
 
 from flask import Blueprint, request, jsonify, current_app
+from flask_login import login_required
 
 from src.models.conversation_model import ConversationModel
 from src.models.message_model import MessageModel
@@ -21,6 +22,13 @@ from src.services.voice_service import create_voice_attachment
 
 
 chat_bp = Blueprint("chat", __name__)
+
+
+@chat_bp.before_request
+@login_required
+def require_login():
+    """The inbox exposes customer data, so every route needs a session."""
+    return None
 
 
 @chat_bp.get("/conversations")

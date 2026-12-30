@@ -116,15 +116,21 @@ This starts PostgreSQL on `127.0.0.1:5433` and WAHA on `http://localhost:3000`. 
 flask --app run db upgrade
 ```
 
-### 5. Run the app
+### 5. Create your inbox user
+
+```bash
+flask --app run create-admin
+```
+
+### 6. Run the app
 
 ```bash
 python run.py
 ```
 
-Open [http://localhost:5000](http://localhost:5000) to use the inbox.
+Open [http://localhost:5000](http://localhost:5000) and sign in to use the inbox. Debug mode is off unless `FLASK_DEBUG=True` is set for local development.
 
-### 6. Connect the webhooks
+### 7. Connect the webhooks
 
 Webhooks need a publicly reachable HTTPS URL in production. For local development, expose port 5000 with a tunnel such as ngrok or Cloudflare Tunnel, then register:
 
@@ -142,6 +148,9 @@ The app reads `src/.env` (see `src/.env.example`). The Docker services read thei
 | Variable | Required | Description |
 |---|---|---|
 | `SECRET_KEY` | Yes | Flask secret key. Use a long random value. |
+| `APP_HOST` / `APP_PORT` | No | Bind address and port. Default `127.0.0.1:5000`. |
+| `FLASK_DEBUG` | No | Enables the Flask debugger. Default `False`; never enable in production. |
+| `SESSION_COOKIE_SECURE` | No | Set to `True` when serving over HTTPS so the session cookie is HTTPS-only. |
 | `DATABASE_URL` | Yes | PostgreSQL connection string, e.g. `postgresql+psycopg://user:password@localhost:5433/omnichannel`. Must match `docker/env/.env.postgres`. |
 
 ### WhatsApp (WAHA)
@@ -153,6 +162,7 @@ The app reads `src/.env` (see `src/.env.example`). The Docker services read thei
 | `WAHA_SESSION` | No | WAHA session name. Defaults to `default`. |
 | `WAHA_NAMESPACE` | No | WAHA namespace. Defaults to `all`. |
 | `WAHA_CHAT_ID` | No | Optional default chat ID for testing. |
+| `WAHA_WEBHOOK_SECRET` | Recommended | Shared secret for verifying WAHA webhooks. When set, requests must carry a valid `X-Webhook-Hmac` (HMAC-SHA512) or `X-Webhook-Secret` header. Configure the same key as the webhook HMAC key in WAHA. |
 
 The remaining `WAHA_*` and `WHATSAPP_*` variables in the example files (dashboard and Swagger credentials, engine, media storage, logging) configure the WAHA container itself. Set strong dashboard/Swagger passwords before exposing WAHA beyond localhost.
 
@@ -163,6 +173,7 @@ The remaining `WAHA_*` and `WHATSAPP_*` variables in the example files (dashboar
 | `META_PAGE_ACCESS_TOKEN` | Yes, for Messenger | Page access token from your Meta app. |
 | `META_PAGE_ID` | No | Facebook Page ID. |
 | `META_VERIFY_TOKEN` | Yes, for Messenger | Token you choose and enter in Meta's webhook verification settings. The app compares it in constant time before accepting the webhook. |
+| `META_APP_SECRET` | Recommended | Your Meta app secret. When set, every Messenger webhook POST must carry a valid `X-Hub-Signature-256` signature. |
 
 ## How It Works
 
@@ -176,9 +187,11 @@ The remaining `WAHA_*` and `WHATSAPP_*` variables in the example files (dashboar
 ## Security Notes
 
 - Keep real credentials only in local `.env` files. The repository ships example files with empty values.
-- `run.py` starts Flask with `debug=True` for local development. Use a production WSGI server and disable debug before deploying publicly.
-- Put the app and WAHA behind HTTPS and authentication before exposing them to the internet. Webhook endpoints must stay reachable by WAHA and Meta.
-- Uploaded customer media is stored under `src/static/uploads/`. Treat that directory as private customer data: back it up, restrict access, and do not commit its contents.
+- The inbox requires sign-in. Create users with `flask --app run create-admin`; there is no public registration.
+- Debug mode is off by default (`FLASK_DEBUG`). Use a production WSGI server behind HTTPS before deploying publicly, and set `SESSION_COOKIE_SECURE=True` there.
+- Set `META_APP_SECRET` and `WAHA_WEBHOOK_SECRET` so inbound webhooks are signature-verified. Without them the app logs a warning and accepts unsigned events, which is only acceptable for local development.
+- The WAHA dashboard and Swagger UI are disabled by default. If you enable them, set strong passwords first and never expose WAHA directly to the internet.
+- Uploaded customer media is stored under `src/static/uploads/` and served only to signed-in users through `/media/...`. Treat that directory as private customer data: back it up, restrict access, and do not commit its contents (it is git-ignored).
 
 ## Author
 

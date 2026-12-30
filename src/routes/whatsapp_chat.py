@@ -5,6 +5,8 @@ from pathlib import Path
 
 from flask import Blueprint, request, jsonify, current_app
 
+from src.helpers.config import get_settings
+from src.helpers.webhook_security import verify_waha_signature
 from src.webhooks.whatsapp_webhook import process_whatsapp_message
 
 
@@ -14,6 +16,20 @@ whatsapp_chat_bp = Blueprint("whatsapp_chat", __name__)
 @whatsapp_chat_bp.post("/webhook")
 def whatsapp_webhook():
     """Receives WhatsApp webhook events and logs their structure."""
+
+    secret = get_settings().WAHA_WEBHOOK_SECRET
+    if secret:
+        if not verify_waha_signature(
+            request.get_data(cache=True),
+            request.headers.get("X-Webhook-Hmac"),
+            request.headers.get("X-Webhook-Secret"),
+            secret,
+        ):
+            return jsonify({"received": False, "error": "Invalid signature"}), 403
+    else:
+        current_app.logger.warning(
+            "WAHA_WEBHOOK_SECRET is not set; WhatsApp webhook signatures are not verified"
+        )
 
     event = request.get_json(silent=True) or {}
 
