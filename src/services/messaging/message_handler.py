@@ -171,10 +171,12 @@ class MessageHandler:
                     messenger_link=message.messenger_link,
                 )
 
-            # 4. Update Messenger link if it becomes available.
+            # 4. Keep the Messenger link current. An earlier wrong link
+            # (for example to the Page's latest conversation) must not
+            # stick forever once a correct one is resolved.
             if (
                 message.messenger_link
-                and not conversation.messenger_link
+                and message.messenger_link != conversation.messenger_link
             ):
                 ConversationModel.update(
                     conversation,

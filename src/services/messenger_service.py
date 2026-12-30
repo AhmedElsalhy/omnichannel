@@ -319,21 +319,28 @@ def get_customer_conversation_link(psid):
         f"{page_id}/conversations",
         params={
             "user_id": psid,
-            "platform": "MESSENGER",
+            "platform": "messenger",
             "fields": "id,participants,updated_time",
         },
     )
 
     conversations = data.get("data", [])
-    if not conversations:
-        return None
 
-    conversation_id = conversations[0].get("id")
+    # Do not trust the user_id filter alone: if Meta ignores it, the list
+    # is simply the Page's most recent conversations, and taking the
+    # first entry links every customer to the latest chat. Only accept a
+    # conversation whose participants actually include this PSID.
+    for conversation in conversations:
+        participants = (
+            (conversation.get("participants") or {}).get("data") or []
+        )
+        if any(str(participant.get("id")) == str(psid)
+               for participant in participants):
+            conversation_id = conversation.get("id")
+            if conversation_id:
+                return get_conversation_link(conversation_id)
 
-    if not conversation_id:
-        return None
-
-    return get_conversation_link(conversation_id)
+    return None
 
 
 def get_conversation_link(conversation_id):
