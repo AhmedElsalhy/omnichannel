@@ -1,0 +1,23 @@
+# Secrets: real env files are never committed (the example files are)
+.env
+src/.env
+docker/env/.env.*
+!docker/env/.env.example.*
+!src/.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Customer data: uploaded media and webhook logs stay local
+src/static/uploads/
+src/logs/
+*.log
+
+# Local tooling and OS files
+.idea/
+.vscode/
+.DS_Store
