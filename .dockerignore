@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+src/.env
+src/static/uploads
+src/logs
+docker/env/.env.*
+!docker/env/.env.example.*
