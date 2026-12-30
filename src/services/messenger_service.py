@@ -309,8 +309,15 @@ def download_media(media_url):
         return bytes(content), mime_type or None
 
 
-def get_customer_conversation_link(psid):
-    """Finds a customer's conversation by PSID and returns its Meta Inbox link."""
+def get_customer_conversation_info(psid):
+    """Finds a customer's conversation by PSID.
+
+    Returns {"name": ..., "link": ...} with either value possibly None.
+    The participant name is the fallback for the User Profile API, which
+    Meta gates behind Advanced Access and the Business Asset User
+    Profile Access feature, so first_name/last_name often come back
+    empty or forbidden for apps without that approval.
+    """
 
     _, page_id = _get_credentials(require_page_id=True)
 
@@ -334,13 +341,23 @@ def get_customer_conversation_link(psid):
         participants = (
             (conversation.get("participants") or {}).get("data") or []
         )
-        if any(str(participant.get("id")) == str(psid)
-               for participant in participants):
-            conversation_id = conversation.get("id")
-            if conversation_id:
-                return get_conversation_link(conversation_id)
+        for participant in participants:
+            if str(participant.get("id")) == str(psid):
+                conversation_id = conversation.get("id")
+                return {
+                    "name": participant.get("name") or None,
+                    "link": (
+                        get_conversation_link(conversation_id)
+                        if conversation_id else None
+                    ),
+                }
 
-    return None
+    return {"name": None, "link": None}
+
+
+def get_customer_conversation_link(psid):
+    """Returns the Meta Inbox link for a customer's conversation."""
+    return get_customer_conversation_info(psid)["link"]
 
 
 def get_conversation_link(conversation_id):

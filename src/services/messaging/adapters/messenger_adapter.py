@@ -2,7 +2,7 @@ from flask import current_app
 
 from src.services.messenger_service import (
     get_profile,
-    get_customer_conversation_link,
+    get_customer_conversation_info,
     send_message,
     send_attachment,
     download_media as download_messenger_media,
@@ -28,19 +28,35 @@ class MessengerAdapter(BaseAdapter):
         profile = context.get("customer_profile")
 
         if profile is None:
-            profile = get_profile(psid)
+            try:
+                profile = get_profile(psid)
+            except Exception:
+                # The User Profile API is gated behind Advanced Access;
+                # a forbidden profile must never lose the message.
+                current_app.logger.warning(
+                    "Messenger profile lookup failed for %s", psid
+                )
+                profile = {}
 
         first_name = profile.get("first_name", "")
         last_name = profile.get("last_name", "")
 
         customer_name = " ".join(
             part for part in (first_name, last_name) if part
-        ) or None
+        ) or profile.get("name") or None
 
         messenger_link = context.get("messenger_link")
 
-        if messenger_link is None:
-            messenger_link = get_customer_conversation_link(psid)
+        if messenger_link is None or not customer_name:
+            try:
+                info = get_customer_conversation_info(psid)
+            except Exception:
+                current_app.logger.warning(
+                    "Messenger conversation lookup failed for %s", psid
+                )
+                info = {}
+            messenger_link = messenger_link or info.get("link")
+            customer_name = customer_name or info.get("name")
 
         message = MessengerMessage.from_payload(
             item=payload,

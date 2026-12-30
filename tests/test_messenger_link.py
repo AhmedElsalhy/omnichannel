@@ -31,3 +31,22 @@ class CustomerConversationLinkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CustomerConversationInfoTests(unittest.TestCase):
+    def test_participant_name_is_returned(self):
+        def fake_request(method, path, params=None):
+            if path.endswith("/conversations"):
+                return {"data": [
+                    {"id": "t_omar", "participants": {"data": [
+                        {"id": "page1", "name": "My Page"},
+                        {"id": "psid-2", "name": "Omar Khaled"},
+                    ]}},
+                ]}
+            return {"id": path, "link": "https://facebook.com/inbox/t_omar"}
+
+        with patch.object(messenger_service, "_get_credentials", return_value=("token", "page1")), \
+             patch.object(messenger_service, "_request", side_effect=fake_request):
+            info = messenger_service.get_customer_conversation_info("psid-2")
+        self.assertEqual(info["name"], "Omar Khaled")
+        self.assertEqual(info["link"], "https://facebook.com/inbox/t_omar")
