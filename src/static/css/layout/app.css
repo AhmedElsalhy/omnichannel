@@ -2,8 +2,8 @@
     height: 100vh;
     min-height: 0;
     display: flex;
-    max-width: 1400px;
+    max-width: 1440px;
     margin: auto;
-    background: white;
-    box-shadow: 0 4px 20px #0002;
+    background: var(--surface);
+    box-shadow: 0 20px 60px rgba(30, 27, 75, .18);
 }

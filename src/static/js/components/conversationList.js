@@ -1,9 +1,10 @@
 
 import { createElement } from "../utils/dom.js";
+import { fillAvatar } from "../utils/avatar.js";
 
 
 // Creates a safe Facebook Messenger Inbox link.
-function createMessengerLink(url) {
+export function createMessengerLink(url) {
     if (!url) {
         return null;
     }
@@ -80,6 +81,15 @@ export function createConversationItem(
     item.setAttribute("role", "button");
     item.setAttribute("tabindex", "0");
 
+    const displayName =
+        conversation.customer_name || conversation.phone || "Unknown";
+
+    const avatar = createElement("div", "conversation-avatar");
+    fillAvatar(avatar, conversation.customer_name);
+    avatar.setAttribute("aria-hidden", "true");
+
+    const body = createElement("div", "conversation-body");
+
     // Customer name and channel.
     const nameRow = createElement(
         "div",
@@ -89,7 +99,7 @@ export function createConversationItem(
     const name = createElement(
         "span",
         "conversation-name",
-        conversation.customer_name || conversation.phone || "Unknown"
+        displayName
     );
 
     const channelBadge = createChannelBadge(conversation.channel);
@@ -100,7 +110,7 @@ export function createConversationItem(
     const phone = createElement(
         "div",
         "conversation-phone",
-        conversation.phone || ""
+        conversation.customer_name ? (conversation.phone || "") : ""
     );
 
     // Last message preview.
@@ -110,7 +120,8 @@ export function createConversationItem(
         conversation.last_message || ""
     );
 
-    item.append(nameRow, phone, lastMessage);
+    body.append(nameRow, phone, lastMessage);
+    item.append(avatar, body);
 
     // Add Facebook Inbox link for Messenger conversations.
     if (conversation.channel === "messenger") {
@@ -119,7 +130,7 @@ export function createConversationItem(
         );
 
         if (inboxLink) {
-            item.appendChild(inboxLink);
+            body.appendChild(inboxLink);
         }
     }
 

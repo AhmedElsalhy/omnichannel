@@ -1,4 +1,5 @@
 import { chatHeader, elements } from "../../core/dom.js";
+import { fillAvatar } from "../../utils/avatar.js";
 
 import {
     clearElement,
@@ -7,6 +8,7 @@ import {
 
 import {
     createConversationItem,
+    createMessengerLink,
 } from "../../components/conversationList.js";
 
 import {
@@ -175,12 +177,19 @@ export function renderChatHeader(conversation) {
         document.querySelector(".app")?.classList.add("mobile-list-view");
     });
 
+    const displayName =
+        conversation.customer_name ||
+        conversation.phone ||
+        "Unknown";
+
+    const avatar = createElement("div", "chat-header-avatar");
+    fillAvatar(avatar, conversation.customer_name);
+    avatar.setAttribute("aria-hidden", "true");
+
     const name = createElement(
         "div",
         "chat-header-name",
-        conversation.customer_name ||
-        conversation.phone ||
-        "Unknown"
+        displayName
     );
 
     const isMessenger = conversation.channel === "messenger";
@@ -193,7 +202,15 @@ export function renderChatHeader(conversation) {
         isMessenger ? "Messenger" : "WhatsApp"
     );
 
-    information.append(backButton, name, channel);
+    information.append(backButton, avatar, name, channel);
+
+    if (isMessenger) {
+        const inboxLink = createMessengerLink(conversation.messenger_link);
+        if (inboxLink) {
+            inboxLink.classList.remove("conversation-inbox-link");
+            information.appendChild(inboxLink);
+        }
+    }
 
     chatHeader.appendChild(information);
 }

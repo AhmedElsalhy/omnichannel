@@ -5,8 +5,8 @@
         <!-- Conversations sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>CRM Chats</h2>
-                <p>Conversations</p>
+                <h2>Omnichannel</h2>
+                <p>All your conversations, one inbox</p>
             </div>
             <div class="conversation-list" id="conversationList">
                 <div class="no-conversations">Loading conversations...</div>
@@ -29,7 +29,7 @@
                             title="Choose emoji"
                             aria-label="Choose emoji"
                             aria-expanded="false"
-                            disabled>😊</button>
+                            disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.8 3.5 1.8s2.7-.6 3.5-1.8"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button>
                     <emoji-picker id="emojiPicker" hidden></emoji-picker>
                 </div>
                 <!-- Attach file button -->
@@ -37,7 +37,7 @@
                         id="attachButton"
                         disabled
                         title="Attach file"
-                        aria-label="Attach file">📎</button>
+                        aria-label="Attach file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5l-8.2 8.2a5.5 5.5 0 0 1-7.8-7.8L12 5a3.7 3.7 0 0 1 5.2 5.2l-7.9 7.9a1.85 1.85 0 0 1-2.6-2.6L14 8.2"/></svg></button>
                 <!-- File input -->
                 <input type="file" id="fileInput" hidden disabled>
                 <!-- Selected file name -->
@@ -49,7 +49,7 @@
                        autocomplete="off"
                        disabled>
                 <!-- Send button -->
-                <button id="sendButton" type="submit" disabled>Send</button>
+                <button id="sendButton" type="submit" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></svg>Send</button>
             </form>
         </main>
     </div>

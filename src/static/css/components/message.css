@@ -19,14 +19,10 @@
     overflow-y: auto;
     overflow-x: hidden;
 
-    background-color: #efeae2;
-
-    background-image:
-        radial-gradient(circle at 20% 20%,
-            rgba(255, 255, 255, 0.18) 1px,
-            transparent 1px);
-
-    background-size: 22px 22px;
+    background:
+        radial-gradient(700px 400px at 85% -5%, rgba(124, 58, 237, .08), transparent 60%),
+        radial-gradient(700px 400px at 0% 105%, rgba(37, 99, 235, .08), transparent 60%),
+        var(--chat-bg);
 
     scroll-behavior: smooth;
 }
@@ -52,15 +48,15 @@
     max-width: min(75%, 680px);
     min-width: 100px;
 
-    padding: 7px 9px 5px;
+    padding: 9px 13px 6px;
 
-    border-radius: 8px;
+    border-radius: 16px;
 
     overflow-wrap: anywhere;
 
-    box-shadow: 0 1px 1px rgba(11, 20, 26, 0.13);
+    box-shadow: var(--shadow);
 
-    color: #111b21;
+    color: var(--ink);
 
     margin: 2px 0;
 }
@@ -69,18 +65,19 @@
 .message.incoming {
     align-self: flex-start;
 
-    background-color: #ffffff;
+    background-color: var(--bubble-in);
 
-    border-top-left-radius: 0;
+    border-bottom-left-radius: 5px;
 }
 
 /* Outgoing message */
 .message.outgoing {
     align-self: flex-end;
 
-    background-color: #d9fdd3;
+    background: var(--bubble-out);
 
-    border-top-right-radius: 0;
+    border-bottom-right-radius: 5px;
+    color: #fff;
 }
 
 /* Message content */
@@ -94,13 +91,13 @@
 
 /* Text inside messages */
 .message-text {
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 14.5px;
+    line-height: 1.5;
 
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 
-    color: #111b21;
+    color: inherit;
 }
 
 /* Message footer */
@@ -121,7 +118,7 @@
     font-size: 11px;
     line-height: 1;
 
-    color: #667781;
+    color: var(--ink-3);
 
     white-space: nowrap;
 }
@@ -174,7 +171,7 @@
 
     padding: 5px 3px;
 
-    color: #54656f;
+    color: var(--ink-2);
 }
 
 /* Hide the native audio element.
@@ -197,7 +194,7 @@
     border: none;
     border-radius: 50%;
 
-    background-color: #00a884;
+    background: var(--brand-gradient);
     color: #ffffff;
 
     font-size: 17px;
@@ -211,7 +208,7 @@
 }
 
 .audio-play-button:hover {
-    background-color: #008f72;
+    filter: brightness(1.1);
 }
 
 .audio-play-button:active {
@@ -219,7 +216,7 @@
 }
 
 .audio-play-button:disabled {
-    background-color: #aebac1;
+    background-color: #cbd5e1;
     cursor: not-allowed;
 }
 
@@ -256,13 +253,13 @@
 
     border-radius: 4px;
 
-    background-color: #aebac1;
+    background-color: #cbd5e1;
 
     transition: background-color 0.12s ease;
 }
 
 .audio-waveform-bar.played {
-    background-color: #00a884;
+    background: var(--brand-gradient);
 }
 
 /* Audio progress slider */
@@ -278,7 +275,7 @@
     border: none;
     border-radius: 5px;
 
-    background: #d7dfe3;
+    background: var(--border);
 
     cursor: pointer;
 }
@@ -293,7 +290,7 @@
     border: none;
     border-radius: 50%;
 
-    background-color: #00a884;
+    background: var(--brand-gradient);
 }
 
 .audio-progress::-moz-range-thumb {
@@ -303,7 +300,7 @@
     border: none;
     border-radius: 50%;
 
-    background-color: #00a884;
+    background: var(--brand-gradient);
 }
 
 /* Audio duration */
@@ -315,13 +312,13 @@
     font-size: 11px;
     line-height: 1;
 
-    color: #667781;
+    color: var(--ink-3);
 
     font-variant-numeric: tabular-nums;
 }
 
 .audio-error .audio-waveform-bar {
-    background-color: #d7dfe3;
+    background-color: var(--border);
 }
 
 /* Stickers */
@@ -369,7 +366,7 @@
 
     padding: 20px;
 
-    color: #667781;
+    color: var(--ink-3);
 
     text-align: center;
     font-size: 14px;

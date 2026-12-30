@@ -1,11 +1,35 @@
-* {
-    box-sizing: border-box;
+:root {
+    --brand-1: #2563eb;
+    --brand-2: #7c3aed;
+    --brand-gradient: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --chat-bg: #eef2f7;
+    --bubble-in: #ffffff;
+    --bubble-out: linear-gradient(135deg, #2563eb, #6d28d9);
+    --whatsapp: #128c4a;
+    --whatsapp-bg: #dcf8e8;
+    --messenger: #0866ff;
+    --messenger-bg: #e5efff;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .05);
 }
+
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #e9edef;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #dbeafe, #ede9fe 55%, #e0e7ff);
+    color: var(--ink);
     height: 100vh;
     overflow: hidden;
 }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .35); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }

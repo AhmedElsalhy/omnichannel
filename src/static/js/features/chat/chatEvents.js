@@ -477,6 +477,10 @@ export function updateComposerState() {
         isRecording ||
         hasVoicePreview;
 
+    elements.input.placeholder = hasConversation
+        ? "Type a message..."
+        : "Select a conversation first...";
+
     elements.sendButton.disabled =
         !hasConversation ||
         state.isSendingMessage ||

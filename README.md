@@ -4,6 +4,8 @@ A customer messaging platform that brings **WhatsApp** and **Facebook Messenger*
 
 Built with Flask and PostgreSQL, with channel-specific adapters keeping provider details (WAHA for WhatsApp, Meta Graph API for Messenger) separate from the shared messaging logic.
 
+![Omnichannel inbox](docs/screenshots/inbox.png)
+
 ## Features
 
 - **Unified inbox** — WhatsApp and Messenger conversations side by side, with customer and conversation management in one place.
