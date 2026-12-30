@@ -1,93 +1,186 @@
 # Omnichannel CRM
 
-A Flask-based customer messaging platform that brings WhatsApp and Facebook Messenger conversations into one application. The project is structured around channel-specific integrations and shared messaging workflows, helping keep common message handling separate from provider-specific behavior.
+A customer messaging platform that brings **WhatsApp** and **Facebook Messenger** conversations into one shared inbox. Incoming messages from both channels are normalized into a single customer / conversation / message model, so support teams can read and reply to every customer from one interface instead of switching between apps.
+
+Built with Flask and PostgreSQL, with channel-specific adapters keeping provider details (WAHA for WhatsApp, Meta Graph API for Messenger) separate from the shared messaging logic.
 
 ## Features
 
-- Unified customer and conversation management
-- WhatsApp integration through [WAHA](https://waha.devlike.pro/)
-- Facebook Messenger integration through the Meta Graph API
-- Webhook endpoints for receiving platform events
-- Shared message-processing services with channel-specific adapters
-- Real-time communication using Flask-SocketIO
-- Message and media handling for text, images, audio, and other supported attachments
-- Media validation and upload-size handling
-- Voice-message format conversion with FFmpeg
-- Database migrations with Flask-Migrate and Alembic
-
-## Technology Stack
-
-- **Backend:** Python, Flask
-- **Real-time:** Flask-SocketIO
-- **Database and ORM:** PostgreSQL, SQLAlchemy, Flask-SQLAlchemy
-- **Migrations:** Flask-Migrate, Alembic
-- **Messaging integrations:** WAHA, Meta Graph API
-- **Configuration:** Pydantic Settings, python-dotenv
-- **Media processing:** FFmpeg
+- **Unified inbox** — WhatsApp and Messenger conversations side by side, with customer and conversation management in one place.
+- **Two channel integrations**
+  - WhatsApp through [WAHA](https://waha.devlike.pro/) (self-hosted WhatsApp HTTP API)
+  - Facebook Messenger through the [Meta Graph API](https://developers.facebook.com/docs/messenger-platform/)
+- **Shared message processing** — webhook events from both providers are normalized by channel adapters into one internal message format, with duplicate detection and persistence.
+- **Rich media** — send and receive text, images, files, and voice notes. Uploads are MIME-validated with a 20 MB limit, and voice messages are converted with FFmpeg into channel-compatible formats.
+- **Live-updating UI** — the chat interface polls for new conversations and messages, preserving playing audio while it refreshes.
+- **Database migrations** — schema managed with Flask-Migrate / Alembic.
 
 ## Architecture
 
-The application separates its main responsibilities into Flask blueprints, data models, and messaging services.
-
-- **Routes and webhooks** handle application requests and incoming provider events.
-- **Channel integrations** communicate with WhatsApp and Messenger APIs.
-- **Shared messaging services** centralize message processing and media operations.
-- **Database models** represent users, customers, conversations, and messages.
-
-This structure allows channel-specific integration code to coexist with reusable application logic.
-
-## Configuration
-
-The example environment file is located at `src/.env.example`.
-
-Create a local environment file:
-
-```bash
-cp src/.env.example src/.env
+```mermaid
+flowchart LR
+    WA[WhatsApp] --> WAHA[WAHA container]
+    FB[Facebook Messenger] --> META[Meta Graph API]
+    WAHA -- webhook POST /webhook --> APP[Flask app]
+    META -- webhook POST /messenger/webhook --> APP
+    APP --> ADAPT[Channel adapters<br/>normalize events]
+    ADAPT --> HANDLER[Shared message handler<br/>customers · conversations · dedupe]
+    HANDLER --> DB[(PostgreSQL)]
+    APP --> UI[Web inbox UI]
+    UI -- send text / file / voice --> APP
+    APP -- WAHA API / Graph API --> WAHA
+    APP -- WAHA API / Graph API --> META
 ```
 
-Configure the required values for:
+The key design decision is the adapter layer: each channel has its own adapter and webhook handler that translate provider payloads into a common internal message, while everything after that point — customer matching, conversation threading, duplicate detection, media handling, storage — is shared code. Adding a third channel means writing one adapter, not touching the core.
 
-- Flask application secret
-- PostgreSQL connection string
-- Meta Page access token, Page ID, and webhook verification token
-- WAHA API key, base URL, and session settings
+## Tech Stack
 
-Do not commit real credentials or populated environment files.
+| Layer | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Database / ORM | PostgreSQL 17, SQLAlchemy, Flask-SQLAlchemy |
+| Migrations | Flask-Migrate, Alembic |
+| WhatsApp | WAHA (Docker) |
+| Messenger | Meta Graph API |
+| Configuration | Pydantic Settings, python-dotenv |
+| Media | FFmpeg (voice conversion) |
+| Frontend | Server-rendered templates, vanilla JavaScript, CSS |
+| Infrastructure | Docker Compose (PostgreSQL + WAHA) |
 
-## Run Locally
+## Project Structure
 
-Create and activate a Python virtual environment, then install the dependencies:
+```text
+omnichannel/
+├── run.py                  # Application entry point (port 5000)
+├── docker/
+│   ├── docker-compose.yml  # PostgreSQL + WAHA services
+│   └── env/                # Example env files for Docker services
+├── migrations/             # Alembic migrations
+└── src/
+    ├── main.py             # App factory, blueprint registration
+    ├── helpers/config.py   # Typed settings loaded from src/.env
+    ├── models/             # SQLAlchemy models and enums
+    ├── routes/             # Inbox UI routes and webhook endpoints
+    ├── webhooks/           # Provider webhook payload processing
+    ├── services/
+    │   ├── messaging/      # Shared handler, media service, channel adapters
+    │   ├── waha_service.py
+    │   └── messenger_service.py
+    ├── templates/          # Inbox pages
+    └── static/             # CSS, JavaScript, uploaded media
+```
+
+## Prerequisites
+
+- Python 3.11+
+- Docker and Docker Compose (for PostgreSQL and WAHA)
+- FFmpeg on your `PATH` (voice-message conversion)
+- A WhatsApp number to link through WAHA
+- A Meta app with a Facebook Page, for Messenger (optional if you only run WhatsApp)
+
+## Getting Started
+
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/AhmedElsalhy/omnichannel.git
+cd omnichannel
+
 python -m venv .venv
-
-# Linux / macOS
-source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r src/requirements.txt
 ```
 
-After configuring `src/.env` and ensuring the required PostgreSQL and messaging integrations are available, start the Flask application from the repository root:
+### 2. Configure environment variables
+
+```bash
+cp src/.env.example src/.env
+cp docker/env/.env.example.postgres docker/env/.env.postgres
+cp docker/env/.env.example.waha docker/env/.env.waha
+```
+
+Then fill in the values described in [Environment Variables](#environment-variables) below. Never commit a filled `.env` file.
+
+### 3. Start PostgreSQL and WAHA
+
+```bash
+docker compose -f docker/docker-compose.yml up -d
+```
+
+This starts PostgreSQL on `127.0.0.1:5433` and WAHA on `http://localhost:3000`. Open the WAHA dashboard, start a session, and scan the QR code with WhatsApp to link your number. WhatsApp login and downloaded media persist in Docker volumes.
+
+### 4. Create the database schema
+
+```bash
+flask --app run db upgrade
+```
+
+### 5. Run the app
 
 ```bash
 python run.py
 ```
 
-The development server runs on:
+Open [http://localhost:5000](http://localhost:5000) to use the inbox.
 
-```
-http://localhost:5000
-```
+### 6. Connect the webhooks
 
-## Integrations
+Webhooks need a publicly reachable HTTPS URL in production. For local development, expose port 5000 with a tunnel such as ngrok or Cloudflare Tunnel, then register:
 
-- **WhatsApp:** The application communicates with a WAHA instance. Configure its base URL, API key, and session in the environment.
-- **Facebook Messenger:** Configure a Meta app/page and provide the page access token and webhook verification settings. Set the webhook URL in the Meta developer configuration to the route exposed by the application.
+| Channel | Webhook URL | Notes |
+|---|---|---|
+| WhatsApp (WAHA) | `https://<your-host>/webhook` | Set this as the webhook URL in your WAHA session configuration, subscribed to message events. |
+| Messenger (Meta) | `https://<your-host>/messenger/webhook` | Set this in your Meta app's Messenger webhook settings, with the same verify token as `META_VERIFY_TOKEN`, and subscribe to message events for your Page. |
+
+## Environment Variables
+
+The app reads `src/.env` (see `src/.env.example`). The Docker services read their own files under `docker/env/`.
+
+### Application and database
+
+| Variable | Required | Description |
+|---|---|---|
+| `SECRET_KEY` | Yes | Flask secret key. Use a long random value. |
+| `DATABASE_URL` | Yes | PostgreSQL connection string, e.g. `postgresql+psycopg://user:password@localhost:5433/omnichannel`. Must match `docker/env/.env.postgres`. |
+
+### WhatsApp (WAHA)
+
+| Variable | Required | Description |
+|---|---|---|
+| `WAHA_BASE_URL` | No | WAHA API base URL. Defaults to `http://localhost:3000`. |
+| `WAHA_API_KEY` | Yes | API key configured on your WAHA instance. Must match `docker/env/.env.waha`. |
+| `WAHA_SESSION` | No | WAHA session name. Defaults to `default`. |
+| `WAHA_NAMESPACE` | No | WAHA namespace. Defaults to `all`. |
+| `WAHA_CHAT_ID` | No | Optional default chat ID for testing. |
+
+The remaining `WAHA_*` and `WHATSAPP_*` variables in the example files (dashboard and Swagger credentials, engine, media storage, logging) configure the WAHA container itself. Set strong dashboard/Swagger passwords before exposing WAHA beyond localhost.
+
+### Facebook Messenger (Meta)
+
+| Variable | Required | Description |
+|---|---|---|
+| `META_PAGE_ACCESS_TOKEN` | Yes, for Messenger | Page access token from your Meta app. |
+| `META_PAGE_ID` | No | Facebook Page ID. |
+| `META_VERIFY_TOKEN` | Yes, for Messenger | Token you choose and enter in Meta's webhook verification settings. The app compares it in constant time before accepting the webhook. |
+
+## How It Works
+
+1. A customer messages your WhatsApp number or Facebook Page.
+2. WAHA or Meta sends a webhook event to the app (`/webhook` or `/messenger/webhook`).
+3. The channel adapter normalizes the payload into the shared internal message format, downloading and validating any media.
+4. The shared handler matches or creates the customer and conversation, drops duplicates, and stores the message in PostgreSQL.
+5. The inbox UI polls for updates and shows the new message in the unified conversation list.
+6. Replies sent from the inbox (text, file, or voice) are routed back through the correct channel adapter, with FFmpeg converting voice notes when a channel needs a different audio format.
+
+## Security Notes
+
+- Keep real credentials only in local `.env` files. The repository ships example files with empty values.
+- `run.py` starts Flask with `debug=True` for local development. Use a production WSGI server and disable debug before deploying publicly.
+- Put the app and WAHA behind HTTPS and authentication before exposing them to the internet. Webhook endpoints must stay reachable by WAHA and Meta.
+- Uploaded customer media is stored under `src/static/uploads/`. Treat that directory as private customer data: back it up, restrict access, and do not commit its contents.
 
 ## Author
 
-**Ahmed Salem** — [GitHub](https://github.com/AhmedElsalhy)
+**Ahmed Salem** — AI Engineer, Alexandria, Egypt
+[GitHub](https://github.com/AhmedElsalhy)
