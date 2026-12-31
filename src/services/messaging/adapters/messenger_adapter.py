@@ -47,7 +47,8 @@ class MessengerAdapter(BaseAdapter):
 
         messenger_link = context.get("messenger_link")
 
-        if messenger_link is None or not customer_name:
+        # Always refresh: a stored link may predate the current format.
+        if True:
             try:
                 info = get_customer_conversation_info(psid)
             except Exception:
@@ -55,7 +56,7 @@ class MessengerAdapter(BaseAdapter):
                     "Messenger conversation lookup failed for %s", psid
                 )
                 info = {}
-            messenger_link = messenger_link or info.get("link")
+            messenger_link = info.get("link") or messenger_link
             customer_name = customer_name or info.get("name")
 
         message = MessengerMessage.from_payload(
