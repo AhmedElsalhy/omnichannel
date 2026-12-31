@@ -9,7 +9,7 @@ class CustomerConversationLinkTests(unittest.TestCase):
         def fake_request(method, path, params=None):
             if path.endswith("/conversations"):
                 return {"data": conversations}
-            return {"id": path, "link": f"https://facebook.com/inbox/{path}"}
+            return {"id": path, "link": f"https://business.facebook.com/latest/inbox/all/?selected_item_id={path}"}
 
         with patch.object(messenger_service, "_get_credentials", return_value=("token", "page1")), \
              patch.object(messenger_service, "_request", side_effect=fake_request):
@@ -20,7 +20,7 @@ class CustomerConversationLinkTests(unittest.TestCase):
             {"id": "latest-chat", "participants": {"data": [{"id": "psid-9"}]}},
             {"id": "right-chat", "participants": {"data": [{"id": "page1"}, {"id": "psid-2"}]}},
         ])
-        self.assertEqual(link, "https://business.facebook.com/latest/inbox/all/?asset_id=page1&selected_item_id=psid-2&thread_type=FB_MESSAGE")
+        self.assertEqual(link, "https://business.facebook.com/latest/inbox/all/?selected_item_id=right-chat")
 
     def test_no_matching_participant_returns_none(self):
         link = self._run([
@@ -43,10 +43,10 @@ class CustomerConversationInfoTests(unittest.TestCase):
                         {"id": "psid-2", "name": "Omar Khaled"},
                     ]}},
                 ]}
-            return {"id": path, "link": "https://facebook.com/inbox/t_omar"}
+            return {"id": path, "link": "https://business.facebook.com/latest/inbox/all/?selected_item_id=1001"}
 
         with patch.object(messenger_service, "_get_credentials", return_value=("token", "page1")), \
              patch.object(messenger_service, "_request", side_effect=fake_request):
             info = messenger_service.get_customer_conversation_info("psid-2")
         self.assertEqual(info["name"], "Omar Khaled")
-        self.assertEqual(info["link"], "https://business.facebook.com/latest/inbox/all/?asset_id=page1&selected_item_id=psid-2&thread_type=FB_MESSAGE")
+        self.assertEqual(info["link"], "https://business.facebook.com/latest/inbox/all/?selected_item_id=1001")
