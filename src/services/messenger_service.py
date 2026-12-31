@@ -39,17 +39,23 @@ def _request(method, endpoint, *, params=None, json=None):
 
     token, _ = _get_credentials()
 
+    # Token goes in the Authorization header, never the URL, so it cannot
+    # leak into logs or error messages that include the request URL.
     response = requests.request(
         method=method,
         url=f"{META_GRAPH_API}/{endpoint.lstrip('/')}",
-        params={
-            **(params or {}),
-            "access_token": token,
-        },
+        params=params,
+        headers={"Authorization": f"Bearer {token}"},
         json=json,
         timeout=REQUEST_TIMEOUT,
     )
 
+    if not response.ok:
+        # Meta's error body says why (bad PSID, outside 24h window, ...).
+        logger.error(
+            "Meta Graph API %s %s failed: %s %s",
+            method, endpoint, response.status_code, response.text[:1000],
+        )
     response.raise_for_status()
 
     return response.json()
