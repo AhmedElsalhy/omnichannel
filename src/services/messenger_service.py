@@ -349,13 +349,17 @@ def get_customer_conversation_info(psid):
         )
         for participant in participants:
             if str(participant.get("id")) == str(psid):
-                conversation_id = conversation.get("id")
+                # Build the Business Suite inbox URL ourselves: Meta's
+                # conversation "link" field opens the general inbox on
+                # the most recent chat, not this customer's thread.
+                link = (
+                    "https://business.facebook.com/latest/inbox/all/"
+                    f"?asset_id={page_id}&selected_item_id={psid}"
+                    "&thread_type=FB_MESSAGE"
+                )
                 return {
                     "name": participant.get("name") or None,
-                    "link": (
-                        get_conversation_link(conversation_id)
-                        if conversation_id else None
-                    ),
+                    "link": link,
                 }
 
     return {"name": None, "link": None}
