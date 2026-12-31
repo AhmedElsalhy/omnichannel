@@ -1,3 +1,4 @@
+import logging
 import mimetypes
 import requests
 import base64
@@ -6,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from src.helpers.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 # Settings are read when a function runs (not when the file is imported),
@@ -42,6 +45,8 @@ def send_text(chat_id, text):
         timeout=30,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
     return response.json()
 
@@ -88,6 +93,8 @@ def send_file(chat_id, file_path, caption=None):
         timeout=60,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
     return response.json()
 
@@ -124,6 +131,8 @@ def send_image(chat_id, file_path, caption=None):
         timeout=60,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
     return response.json()
 
@@ -156,6 +165,8 @@ def send_voice(chat_id, file_path):
         timeout=60,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
     return response.json()
 
@@ -170,6 +181,8 @@ def get_phone_by_lid(lid):
         timeout=15,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
 
     data = response.json()
@@ -192,6 +205,8 @@ def get_contact_name(chat_id):
         timeout=15,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
 
     data = response.json()
@@ -216,5 +231,7 @@ def download_media(media_url):
         timeout=30,
     )
 
+    if not response.ok:
+        logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
     return response.content, response.headers.get("Content-Type")
