@@ -353,16 +353,20 @@ def get_customer_conversation_info(psid):
                 # not the PSID. Meta's conversation "link" carries it;
                 # a PSID there is ignored and the inbox opens the most
                 # recent chat instead.
-                conversation_id = conversation.get("id")
-                link = (
-                    get_conversation_link(conversation_id)
-                    if conversation_id else None
-                )
-                if not link or "selected_item_id=" not in link:
+                # Conversation ids look like "t_<facebook user id>", and
+                # that numeric part is the inbox selected_item_id.
+                conversation_id = str(conversation.get("id") or "")
+                selected = conversation_id.removeprefix("t_")
+                if selected.isdigit():
                     link = (
                         "https://business.facebook.com/latest/inbox/all/"
-                        f"?asset_id={page_id}&mailbox_id={page_id}"
-                        "&thread_type=FB_MESSAGE"
+                        f"?asset_id={page_id}&selected_item_id={selected}"
+                        f"&mailbox_id={page_id}&thread_type=FB_MESSAGE"
+                    )
+                else:
+                    link = (
+                        get_conversation_link(conversation_id)
+                        if conversation_id else None
                     )
                 return {
                     "name": participant.get("name") or None,
