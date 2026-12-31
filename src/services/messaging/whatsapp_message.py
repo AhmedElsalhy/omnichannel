@@ -196,6 +196,17 @@ class WhatsAppMessage:
                 media_filename,
             )
 
+        if not customer_name and not from_me:
+            for candidate in (
+                cls._get_value(payload, "notifyName"),
+                cls._get_value(raw_data, "notifyName"),
+                cls._get_value(payload, "pushName"),
+                cls._get_value(raw_data, "pushName"),
+            ):
+                if isinstance(candidate, str) and candidate.strip():
+                    customer_name = candidate.strip()
+                    break
+
         message = BaseMessage(
             channel="whatsapp",
             external_message_id=message_id,

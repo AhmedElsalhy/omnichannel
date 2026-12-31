@@ -164,8 +164,9 @@ def get_phone_by_lid(lid):
     lid_number = lid.removesuffix("@lid")
 
     response = requests.get(
-        f"{_base_url()}/api/{_session()}/lids/{lid_number}",
+        f"{_base_url()}/api/{_session()}/contacts/lid-to-pn",
         headers=get_waha_headers(),
+        params={"lid": lid_number},
         timeout=15,
     )
 
