@@ -15,6 +15,7 @@ export function createMessengerLink(url) {
         const allowedHosts = [
             "facebook.com",
             "www.facebook.com",
+            "business.facebook.com",
             "m.me",
         ];
 
