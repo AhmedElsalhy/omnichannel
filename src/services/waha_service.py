@@ -166,7 +166,7 @@ def get_phone_by_lid(lid):
     response = requests.get(
         f"{_base_url()}/api/{_session()}/contacts/lid-to-pn",
         headers=get_waha_headers(),
-        params={"lid": lid_number},
+        params={"lid": lid},
         timeout=15,
     )
 
