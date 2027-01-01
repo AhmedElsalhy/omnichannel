@@ -23,15 +23,14 @@ Built with Flask and PostgreSQL, with channel-specific adapters keeping provider
 flowchart LR
     WA[WhatsApp] --> WAHA[WAHA container]
     FB[Facebook Messenger] --> META[Meta Graph API]
-    WAHA -- webhook POST /webhook --> APP[Flask app]
-    META -- webhook POST /messenger/webhook --> APP
+    WAHA -- "webhook POST /webhook" --> APP[Flask app]
+    META -- "webhook POST /messenger/webhook" --> APP
+    APP -- "WAHA API" --> WAHA
+    APP -- "Graph API" --> META
     APP --> ADAPT[Channel adapters<br/>normalize events]
     ADAPT --> HANDLER[Shared message handler<br/>customers · conversations · dedupe]
     HANDLER --> DB[(PostgreSQL)]
-    APP --> UI[Web inbox UI]
-    UI -- send text / file / voice --> APP
-    APP -- WAHA API / Graph API --> WAHA
-    APP -- WAHA API / Graph API --> META
+    APP <--> UI[Web inbox UI<br/>send text / file / voice]
 ```
 
 The key design decision is the adapter layer: each channel has its own adapter and webhook handler that translate provider payloads into a common internal message, while everything after that point — customer matching, conversation threading, duplicate detection, media handling, storage — is shared code. Adding a third channel means writing one adapter, not touching the core.
