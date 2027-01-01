@@ -138,7 +138,7 @@ Webhooks need a publicly reachable HTTPS URL in production. For local developmen
 
 | Channel | Webhook URL | Notes |
 |---|---|---|
-| WhatsApp (WAHA) | `https://<your-host>/webhook` | Set this as the webhook URL in your WAHA session configuration, subscribed to message events. |
+| WhatsApp (WAHA) | `https://<your-host>/webhook` | Set this as the webhook URL in your WAHA session configuration, subscribed to the `message.any` event (the plain `message` event does not deliver incoming chats to the app). |
 | Messenger (Meta) | `https://<your-host>/messenger/webhook` | Set this in your Meta app's Messenger webhook settings, with the same verify token as `META_VERIFY_TOKEN`, and subscribe to message events for your Page. |
 
 ## Environment Variables
@@ -161,7 +161,7 @@ The app reads `src/.env` (see `src/.env.example`). The Docker services read thei
 |---|---|---|
 | `WAHA_BASE_URL` | No | WAHA API base URL. Defaults to `http://localhost:3000`. |
 | `WAHA_API_KEY` | Yes | API key configured on your WAHA instance. Must match `docker/env/.env.waha`. |
-| `WAHA_SESSION` | No | WAHA session name. Defaults to `default`. |
+| `WAHA_SESSION` | No | WAHA session name. Defaults to `default`; if WAHA generated a session name (for example `session_01...`), set this to that exact name or sending fails with HTTP 422. |
 | `WAHA_NAMESPACE` | No | WAHA namespace. Defaults to `all`. |
 | `WAHA_CHAT_ID` | No | Optional default chat ID for testing. |
 | `WAHA_WEBHOOK_SECRET` | Recommended | Shared secret for verifying WAHA webhooks. When set, requests must carry a valid `X-Webhook-Hmac` (HMAC-SHA512) or `X-Webhook-Secret` header. Configure the same key as the webhook HMAC key in WAHA. |
@@ -184,7 +184,8 @@ The remaining `WAHA_*` and `WHATSAPP_*` variables in the example files (dashboar
 3. The channel adapter normalizes the payload into the shared internal message format, downloading and validating any media.
 4. The shared handler matches or creates the customer and conversation, drops duplicates, and stores the message in PostgreSQL.
 5. The inbox UI polls for updates and shows the new message in the unified conversation list.
-6. Replies sent from the inbox (text, file, or voice) are routed back through the correct channel adapter, with FFmpeg converting voice notes when a channel needs a different audio format.
+6. For WhatsApp chats that arrive with a privacy LID instead of a phone number, the app resolves the number through WAHA's LIDs endpoint and backfills it on the customer record, so the inbox shows name and number together.
+7. Replies sent from the inbox (text, file, or voice) are routed back through the correct channel adapter, with FFmpeg converting voice notes when a channel needs a different audio format.
 
 ## Security Notes
 
