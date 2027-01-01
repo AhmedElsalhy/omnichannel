@@ -174,10 +174,11 @@ def send_voice(chat_id, file_path):
 def get_phone_by_lid(lid):
     lid_number = lid.removesuffix("@lid")
 
+    # Current WAHA Lids API: GET /api/{session}/lids/{lid}
+    # (the older /contacts/lid-to-pn route returns an empty body).
     response = requests.get(
-        f"{_base_url()}/api/{_session()}/contacts/lid-to-pn",
+        f"{_base_url()}/api/{_session()}/lids/{lid}",
         headers=get_waha_headers(),
-        params={"lid": lid},
         timeout=15,
     )
 
@@ -185,6 +186,8 @@ def get_phone_by_lid(lid):
         logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
 
+    if not response.text.strip():
+        return None
     data = response.json()
     phone_jid = data.get("pn")
 
