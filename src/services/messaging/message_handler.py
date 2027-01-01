@@ -87,11 +87,13 @@ class MessageHandler:
                     source=message.channel,
                 )
 
+        updates = {}
         if not customer.name and message.customer_name:
-            CustomerModel.update(
-                customer,
-                name=message.customer_name,
-            )
+            updates["name"] = message.customer_name
+        if not customer.phone and message.customer_phone:
+            updates["phone"] = message.customer_phone
+        if updates:
+            CustomerModel.update(customer, **updates)
 
         return customer
 
