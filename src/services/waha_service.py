@@ -186,6 +186,7 @@ def get_phone_by_lid(lid):
         logger.error('WAHA request failed: %s %s', response.status_code, response.text[:1000])
     response.raise_for_status()
 
+    logger.warning("WAHA lids lookup %s -> %s %s", lid, response.status_code, response.text[:500])
     if not response.text.strip():
         return None
     data = response.json()
