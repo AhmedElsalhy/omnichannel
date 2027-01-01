@@ -364,7 +364,7 @@ def get_customer_conversation_info(psid):
                         if conversation_id else None
                     )
                 if link and link.startswith("/"):
-                    link = f"https://www.facebook.com{link}"
+                    link = f"https://business.facebook.com{link}"
                 logger.warning("Messenger inbox link for %s: %s", psid, link)
                 return {
                     "name": participant.get("name") or None,
